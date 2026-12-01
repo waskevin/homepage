@@ -18,7 +18,9 @@ services:
       - ./config:/app/config
     environment:
       - TZ=Asia/Shanghai
-      - HOMEPAGE_ALLOWED_HOSTS=10.18.8.154:11003,127.0.0.1:11003,localhost:11003
+      # Keep the repository portable; add the NAS hostname/IP in the local
+      # deployment environment when Homepage is accessed by that address.
+      - HOMEPAGE_ALLOWED_HOSTS=127.0.0.1:11003,localhost:11003
     healthcheck:
       test: ["CMD-SHELL", "(command -v curl >/dev/null && curl -fsS http://127.0.0.1:3000/) || (command -v wget >/dev/null && wget -q -O /dev/null http://127.0.0.1:3000/) || exit 1"]
       interval: 30s
