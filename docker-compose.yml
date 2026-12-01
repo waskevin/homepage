@@ -1,5 +1,13 @@
 version: "3.8"
 services:
+  permissions-init:
+    image: busybox:1.36
+    user: "0:0"
+    restart: "no"
+    command: ["sh", "-c", "chown -R 1000:1000 /app/config"]
+    volumes:
+      - ./config:/app/config
+
   homepage:
     image: gethomepage/homepage:v2.8.0
     restart: unless-stopped
@@ -10,11 +18,15 @@ services:
       - ./config:/app/config
     environment:
       - TZ=Asia/Shanghai
+      - HOMEPAGE_ALLOWED_HOSTS=10.18.8.154:11003,127.0.0.1:11003,localhost:11003
     healthcheck:
       test: ["CMD-SHELL", "(command -v curl >/dev/null && curl -fsS http://127.0.0.1:3000/) || (command -v wget >/dev/null && wget -q -O /dev/null http://127.0.0.1:3000/) || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
+    depends_on:
+      permissions-init:
+        condition: service_completed_successfully
 x-app-meta:
   web:
     port: 11003
